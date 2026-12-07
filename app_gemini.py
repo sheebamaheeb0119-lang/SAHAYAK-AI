@@ -23,10 +23,19 @@ def get_secret(key):
     val = os.getenv(key)
     if val:
         return val
+    if val and val.strip():
+        return val.strip()
     try:
         return st.secrets.get(key, "") or ""
+        if key in st.secrets:
+            return str(st.secrets[key]).strip()
+        for section in st.secrets.values():
+            if hasattr(section, "get") and section.get(key):
+                return str(section.get(key)).strip()
     except Exception:
         return ""
+        pass
+    return ""
 
 
 MODEL = "gemini-3.1-flash-lite"  # if this errors, copy a current model name from aistudio.google.com
@@ -159,6 +168,7 @@ OWNER_PASSWORD = get_secret("OWNER_PASSWORD")
 USE_SUPABASE = bool(SUPABASE_URL and SUPABASE_KEY)
 
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else genai.Client()
+client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 groq_client = Groq(api_key=GROQ_API_KEY) if (Groq and GROQ_API_KEY) else None
 
 
@@ -530,6 +540,8 @@ def to_contents(msgs, study_notes=None, study_subject=None):
 
 
 def gemini_stream(msgs, search_on, study_notes=None, study_subject=None):
+    if client is None:
+        raise RuntimeError("GEMINI_API_KEY is not set. Add it in Streamlit App Settings → Secrets (or .env locally).")
     sys_prompt = BASE_PROMPT + GEMINI_EXTRA + (study_instruction(study_subject) if study_subject else "")
     stream = client.models.generate_content_stream(
         model=MODEL,
@@ -606,6 +618,9 @@ def render(m):
     if m.get("backup"):
         st.caption("⚡ Answered by the backup model because Gemini wasn't available.")
 
+
+if client is None:
+    st.warning("GEMINI_API_KEY is missing. Add your secrets in Streamlit App Settings → Secrets (or `.env` locally).")
 
 if active_subject:
     b1, b2 = st.columns([6, 1])
