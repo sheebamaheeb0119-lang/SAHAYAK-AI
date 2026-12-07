@@ -1,0 +1,9 @@
+# Teal accent. Light/dark follows your device setting automatically.
+[theme.light]
+primaryColor = "#0d9488"
+
+[theme.dark]
+primaryColor = "#14b8a6"
+
+[browser]
+gatherUsageStats = false
