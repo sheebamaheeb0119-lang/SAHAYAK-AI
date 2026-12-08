@@ -24,7 +24,7 @@ except ImportError:  # only needed for online note storage
     create_client = None
 
 MODEL = "gemini-3.1-flash-lite"  # if this errors, copy a current model name from aistudio.google.com
-GROQ_MODEL = "llama-3.3-70b-versatile"  # backup model; check console.groq.com for current names
+GROQ_MODEL = "openai/gpt-oss-120b"  # backup model; check console.groq.com for current names
 
 BASE_PROMPT = """You are Sahayak AI, a friendly and helpful general-purpose assistant.
 - Answer clearly and concisely; use bullet points or steps when they help.
